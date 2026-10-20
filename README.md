@@ -89,28 +89,29 @@ python evaluate.py --samples samples.json --mauve data/owt_heldout   # adds MAUV
 The commands below are the full distillation and diffusion-training pipeline, as in the paper (8 H100 GPUs). You can also skip step 2 and directly load our released student ([`T5Gemma-2-270M-OWTdistilled`](https://huggingface.co/la0ka1/T5Gemma-2-270M-OWTdistilled)), which is the default `--encoder`.
 
 ```bash
-# 1. Tokenize OpenWebText into ~9.0M sequences of up to 1024 tokens, and use the last ~0.2M documents for the held-out set
+## 1. Tokenize OpenWebText into ~9.0M sequences of up to 1024 tokens, and use the last ~0.2M documents for the held-out set
 python data.py --out data/owt
 
-# 2. Distillation. 50,000 steps at a global batch size of 256 (8 x 32); best held-out checkpoint in runs/student/best.pt
+## 2. Distillation. 50,000 steps at a global batchsize of 256 (8 x 32); best held-out checkpoint in runs/student/best.pt
 torchrun --standalone --nproc_per_node=8 distill.py --data data/owt --out runs/student
 
-# 3. Train ELF for 5 epochs at a global batch size of 512. The commented command loads our released student encoder, as no --encoder argument is provided.
+## 3. Train ELF for 5 epochs at a global batchsize of 512.
 torchrun --standalone --nproc_per_node=8 train.py --data data/owt --out runs/student_elf_m \
     --encoder runs/student/best.pt --model ELF-M --batch-size 8 --accum 8
+## This commented command loads the released student encoder by default, as there's no --encoder argument.
 # torchrun --standalone --nproc_per_node=8 train.py --data data/owt --out runs/student_elf_m --model ELF-M --batch-size 8 --accum 8
 
-# 4. Sample and evaluate
+## 4. Sample and evaluate
 python sample.py --ckpt runs/student_elf_m/model.pt --out samples.json --n 1024 --sc 3 --nfe 512
 ```
 
-Change the `--model` argument to train different sizes of ELF models, and other flags for the other models of the paper:
+Change the `--model` argument to train different sizes of ELF models, and other flags for the other models of the paper as below.
 
 ```bash
 # ELF-B
 torchrun --standalone --nproc_per_node=8 train.py --data data/owt --out runs/student_elf_b \
     --encoder runs/student/best.pt --model ELF-B --batch-size 16 --accum 4
-# T5Gemma-2 instead of the student
+# Use T5Gemma-2 as the encoder instead of the student
 torchrun --standalone --nproc_per_node=8 train.py --data data/owt --out runs/t5gemma2_elf_m \
     --encoder google/t5gemma-2-270m-270m --model ELF-M --batch-size 8 --accum 8
 # distillation ablations: hard labels, and regressing the teacher's embeddings
