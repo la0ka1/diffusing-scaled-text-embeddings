@@ -48,7 +48,7 @@ $$
 <p class="figure-caption"><strong>Overview.</strong> Left: the same DLM on different embeddings. Right: on T5Gemma-2 a generated embedding can deviate from the plausible words; on the distilled student it lands among them.</p>
 
 ---
-<p class="lead-italic"><em>A scaling behavior in the latents for continuous DLMs.</em></p>
+<p class="lead-italic"><em>Scaling the latent embeddings improves continuous DLMs.</em></p>
 <p>We find a <button class="inline-note-trigger" type="button" aria-expanded="false" aria-controls="note-scaling" data-note-target="note-scaling">scaling</button> behavior within the T5 family of encoder-decoder models (T5-small/base &rarr; T5Gemma-1 &rarr; T5Gemma-2). The generative performance improves along with the representation power of the embeddings. Using T5Gemma-2 cuts the generative perplexity by about 40% at the same entropy as T5-small.</p>
 <div id="note-scaling" class="inline-note-body" hidden>
 
@@ -87,7 +87,7 @@ $$
 <p>A scaled encoder keeps these words far apart, so the combination falls into the empty space between them, and the sampling is guided there.</p>
 
 ---
-<p class="lead-italic"><em>Distilling with soft labels reduces the embedding error.</em></p>
+<p class="lead-italic"><em>Distilled embeddings are easier to generate.</em></p>
 <p>To mitigate this, we distill the T5Gemma-2 encoder into a student encoder that learns the teacher decoder's probabilities as soft labels. These carry information about the plausible words of a position, so the student places these words closer and becomes more robust.</p>
 
 <img class="feature-figure" src="{{ '/assets/figures/fig_distill_unified.png' | relative_url }}" alt="The distillation pipeline and its effect on the embeddings of candidate words." width="80%" style="display:block;margin:auto;" />
@@ -115,7 +115,7 @@ $$
 <p>The distillation trades discrimination for diffusibility (SST-2 probing drops from 89.4 to 78.1).</p>
 
 ---
-<p class="lead-italic"><em>Future directions.</em></p>
+<p class="lead-italic"><em>What's next?</em></p>
 <ul>
 <li>Few-step generation: ELF trained on raw T5Gemma-2 embeddings collapses at small NFEs. The student embeddings collapse much less, but can still be improved.</li>
 <li>Scaling to larger models for practical tasks such as QA, instruction following, and even reasoning.</li>
