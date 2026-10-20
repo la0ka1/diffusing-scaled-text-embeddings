@@ -24,7 +24,7 @@ framework and change only the embedding:
   <img src="figures/teaser.png" alt="Left: Gen. PPL against entropy for ELF on different embeddings. Right: the candidates of one position in the T5Gemma-2 and in the student embedding space" width="80%">
 </p>
 
-We train the student on the soft labels, i.e. the predicted probabilities from the teacher decoder:
+We distill the student to fit the soft labels obtained from the teacher, which are the predicted probabilities that the teacher decoder outputs:
 
 <p align="center">
   <a href="figures/distillation.png"><img src="figures/distillation.png" alt="Distillation pipeline: the frozen teacher decoder reads the student's embeddings, and the student matches the teacher's token probabilities" width="80%"></a>
@@ -37,30 +37,24 @@ on OpenWebText.
 
 ## Setup
 
-Install [PyTorch](https://pytorch.org/get-started/locally/) for your CUDA version, then
-
 ```bash
 pip install -r requirements.txt
 ```
 
-Tested with Python 3.10 and 3.11, PyTorch 2.7 and 2.14, and transformers 5.16-5.18. Sampling and evaluation need no
-Hugging Face login: each checkpoint is downloaded, with the T5Gemma-2 tokenizer, from
-[its repository](https://huggingface.co/collections/la0ka1/diffusing-scaled-text-embeddings-6abd7ff3c91fd70bd749c197). Distilling, or
-training ELF on T5Gemma-2 or on the released student, builds the encoder from the gated
-[T5Gemma-2](https://huggingface.co/google/t5gemma-2-270m-270m): accept the terms on its model page
+You do not need a Hugging Face login for sampling and evaluation. But you would need one to use
+[T5Gemma-2](https://huggingface.co/google/t5gemma-2-270m-270m) when you distill and train DLMs: accept the terms on its model page
 and run `hf auth login` first.
 
 ## Sample from the released checkpoints
 
 ```bash
-python sample.py --ckpt ELF-M-T5Gemma2distilled --out samples.json --n 1024 --sc 3 --nfe 512
-python evaluate.py --samples samples.json
+python sample.py --ckpt ELF-M-T5Gemma2distilled --out samples.json --n 1024 --sc 3 --nfe 512 # generate and store samples
+python evaluate.py --samples samples.json # report Gen. PPL and entropy
 ```
 
-`--ckpt` takes the name of a released checkpoint, downloaded from Hugging Face on first use, or
-your own `model.pt`; `--sc` is the self-conditioning guidance scale and `--nfe` the number of
-sampling steps.[^1] `evaluate.py` reports the perplexity of the generated text under GPT-2-Large
-(Gen. PPL) and its unigram entropy. Expected, as the mean over 3 seeds with 1024 samples each:[^2]
+`--ckpt` takes the name of a released checkpoint (auto-downloaded from Hugging Face), or
+your own `model.pt`; `--sc` is the self-conditioning guidance scale and `--nfe` is the number of
+sampling steps.[^1] Expected results, as the mean over 3 seeds with 1024 samples each:[^2]
 
 | `--ckpt` | `--sc` | `--nfe` | Gen. PPL | Entropy |
 | --- | --- | --- | --- | --- |
@@ -80,11 +74,9 @@ sampling steps.[^1] `evaluate.py` reports the perplexity of the generated text u
 [^2]: T5Gemma-2 with ELF-B never reaches the entropy of real text on our sampling grid, so its
     row is the setting with the highest entropy.
 
-`examples/` holds 16 generated sequences per model at these settings (seed 0, text only; generated on an
-A100, and the exact sequences depend on the GPU type and the PyTorch version), for a look without a GPU.
+`examples/` stores 16 generated sequences per model at these settings for previewing.
 
-The real-text row and MAUVE compare against held-out OpenWebText, which `data.py` prepares once
-(it downloads OpenWebText but tokenizes only the held-out documents):
+To reproduce the real-text row and MAUVE w.r.t. held-out OpenWebText:
 
 ```bash
 python data.py --out data/owt --heldout-only                         # data/owt_heldout
@@ -94,22 +86,25 @@ python evaluate.py --samples samples.json --mauve data/owt_heldout   # adds MAUV
 
 ## Train your own models
 
-The full pipeline; the runs of the paper used 8 H100 GPUs. Skip step 2 to use our released
-student ([`T5Gemma-2-270M-OWTdistilled`](https://huggingface.co/la0ka1/T5Gemma-2-270M-OWTdistilled)), which is the default `--encoder`.
+The commands below are the full distillation and diffusion-training pipeline, as in the paper (8 H100 GPUs). You can also skip step 2 and directly load our released student ([`T5Gemma-2-270M-OWTdistilled`](https://huggingface.co/la0ka1/T5Gemma-2-270M-OWTdistilled)), which is the default `--encoder`.
 
 ```bash
-# 1. tokenize OpenWebText: about 9.0M sequences of up to 1024 tokens; the last 193,769 documents form data/owt_heldout
+# 1. Tokenize OpenWebText into ~9.0M sequences of up to 1024 tokens, and use the last ~0.2M documents for the held-out set
 python data.py --out data/owt
-# 2. distill the student: 50,000 steps at a global batch of 256 (8 x 32), 38.6 hours; best held-out checkpoint in runs/student/best.pt
+
+# 2. Distillation. 50,000 steps at a global batch size of 256 (8 x 32); best held-out checkpoint in runs/student/best.pt
 torchrun --standalone --nproc_per_node=8 distill.py --data data/owt --out runs/student
-# 3. train ELF: 5 epochs at a global batch of 512 (GPUs x --batch-size x --accum)
+
+# 3. Train ELF for 5 epochs at a global batch size of 512. The commented command loads our released student encoder, as no --encoder argument is provided.
 torchrun --standalone --nproc_per_node=8 train.py --data data/owt --out runs/student_elf_m \
     --encoder runs/student/best.pt --model ELF-M --batch-size 8 --accum 8
-# 4. sample and evaluate as above
+# torchrun --standalone --nproc_per_node=8 train.py --data data/owt --out runs/student_elf_m --model ELF-M --batch-size 8 --accum 8
+
+# 4. Sample and evaluate
 python sample.py --ckpt runs/student_elf_m/model.pt --out samples.json --n 1024 --sc 3 --nfe 512
 ```
 
-The other models of the paper differ only in flags:
+Change the `--model` argument to train different sizes of ELF models, and other flags for the other models of the paper:
 
 ```bash
 # ELF-B
@@ -123,9 +118,8 @@ torchrun --standalone --nproc_per_node=8 distill.py --data data/owt --out runs/s
 torchrun --standalone --nproc_per_node=8 distill.py --data data/owt --out runs/student_mse --objective mse
 ```
 
-`--batch-size` is per GPU and `--accum` the number of gradient accumulation steps; change them
-together to keep the global batch at 512. An interrupted run continues with
-`--resume <out>/checkpoint.pt`.
+`--batch-size` is per GPU and `--accum` is the number of gradient accumulation steps; change them
+together to keep the global batch at 512. Use `--resume <out>/checkpoint.pt` to pick up and continue an interrupted run.
 
 ## Files
 
