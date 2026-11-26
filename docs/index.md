@@ -12,6 +12,7 @@ classes: wide
 <a class="btn btn--arxiv" href="https://arxiv.org/abs/2610.01016"><i class="fas fa-file-alt" aria-hidden="true"></i> arXiv</a>
 <a class="btn btn--alpha" href="https://www.alphaxiv.org/abs/2610.01016"><i class="fas fa-comments" aria-hidden="true"></i> alphaXiv</a>
 <a class="btn btn--hf" href="https://huggingface.co/collections/la0ka1/diffusing-scaled-text-embeddings-6abd7ff3c91fd70bd749c197"><img class="btn-logo" src="{{ '/assets/figures/hf-logo.svg' | relative_url }}" alt="" aria-hidden="true"> Checkpoints</a>
+<a class="btn btn--warning" href="https://la0ka1.github.io/files/slides_diffusing_scaled_text_embeddings.pdf"><i class="fas fa-chalkboard" aria-hidden="true"></i> Slides</a>
 </p>
 
 <p class="author-row">
@@ -21,7 +22,7 @@ classes: wide
 <sup>1</sup>University of Michigan
 </p>
 
-<p class="tldr-box"><strong>TL;DR.</strong> Scaling the latent embeddings of continuous diffusion language models (DLMs) improves their performance but is not enough. Distilling them with soft labels further makes them more diffusible.</p>
+<p class="tldr-box"><strong>TL;DR.</strong> Representation Autoencoder (RAE) for continuous diffusion language models.</p>
 
 ---
 
