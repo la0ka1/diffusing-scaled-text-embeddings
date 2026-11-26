@@ -4,6 +4,7 @@
   <a href="https://la0ka1.github.io/diffusing-scaled-text-embeddings/"><img alt="Blog" src="https://img.shields.io/badge/Blog-GitHub%20Pages-2ea44f.svg"></a>
   <a href="https://arxiv.org/abs/2610.01016"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2610.01016-b31b1b.svg"></a>
   <a href="https://huggingface.co/collections/la0ka1/diffusing-scaled-text-embeddings-6abd7ff3c91fd70bd749c197"><img alt="Checkpoints" src="https://img.shields.io/badge/Checkpoints-Hugging%20Face-ffcc4d.svg"></a>
+  <a href="https://la0ka1.github.io/files/slides_diffusing_scaled_text_embeddings.pdf"><img alt="Slides" src="https://img.shields.io/badge/Slides-PDF-d97706.svg"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
 </p>
 
