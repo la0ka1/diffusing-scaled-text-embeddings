@@ -85,27 +85,20 @@ body,
   background: rgba(255, 255, 255, 0.94);
   font-family: Georgia, "Times New Roman", Times, serif;
   font-size: 0.8rem;
-  font-style: italic;
   font-weight: 400;
   letter-spacing: 0.01em;
   line-height: 1.2;
 }
 
 .page__content .home-heading a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.16);
   color: #64748b;
   text-decoration: none;
-  background: transparent;
-  transition: color 0.18s ease, border-color 0.18s ease;
+  transition: color 0.18s ease;
 }
 
 .page__content .home-heading a:hover {
   color: #334155;
-  border-color: rgba(15, 23, 42, 0.34);
+  text-decoration: underline;
 }
 
 .page__content .home-heading a:focus-visible {
@@ -160,7 +153,6 @@ body,
   color: #0b7fd1;
 }
 
-.home-heading .blog-logo,
 .button-row a.btn img.btn-logo {
   display: block;
   width: auto;

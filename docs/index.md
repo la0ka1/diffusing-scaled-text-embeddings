@@ -5,7 +5,7 @@ layout: single
 classes: wide
 ---
 
-<p class="home-heading"><a href="https://la0ka1.github.io/blogs/" aria-label="Back to Zekai's blogs"><img class="blog-logo" src="{{ '/assets/figures/blog.svg' | relative_url }}" alt="" aria-hidden="true" /> Back to Zekai's blogs</a></p>
+<p class="home-heading"><a href="https://la0ka1.github.io/blogs/">Back to Zekai's blogs</a></p>
 
 <p class="button-row">
 <a class="btn btn--success" href="{{ site.github.repository_url }}"><i class="fab fa-github" aria-hidden="true"></i> Code</a>
