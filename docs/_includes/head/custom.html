@@ -19,7 +19,7 @@
 
     triggers.forEach(function (trigger) {
       trigger.addEventListener('click', function () {
-        const targetId = trigger.getAttribute('data-note-target');
+        const targetId = trigger.getAttribute('aria-controls');
         const target = targetId ? document.getElementById(targetId) : null;
 
         if (!target) return;
@@ -27,11 +27,9 @@
         const isOpen = !target.hasAttribute('hidden');
         target.toggleAttribute('hidden', isOpen);
         trigger.setAttribute('aria-expanded', String(!isOpen));
-
-        if (isOpen || !window.MathJax || !window.MathJax.typesetPromise) return;
-        window.MathJax.typesetPromise([target]);
       });
     });
   });
 </script>
+<script defer src="{{ '/assets/js/figure-links.js' | relative_url }}"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>

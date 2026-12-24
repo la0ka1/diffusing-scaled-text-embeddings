@@ -1,0 +1,29 @@
+<div class="linked-figure scaling-plot" id="scaling-plot">
+  <img src="{{ '/assets/figures/fig_panel512.png' | relative_url }}" width="1452" height="682"
+       alt="Generative perplexity versus entropy. The T5Gemma-1-S, T5Gemma-1-B, and T5Gemma-2 curves move progressively toward lower perplexity at higher entropy. The dashed ModernBERT curve stays at low entropy." />
+  <!-- Paths and legend boxes use the original fig_panel512.pdf coordinates. -->
+  <input type="checkbox" class="visually-hidden" id="gemma" aria-controls="scaling-plot" aria-label="Highlight the three T5Gemma curves" />
+  <label class="figure-overlay" for="gemma" data-anchor="230 16" aria-hidden="true">
+    <svg viewBox="0 0 475.2 223.2" focusable="false">
+      <defs>
+        <clipPath id="scaling-axes"><rect x="51.4" y="10.8" width="413" height="161.8" /></clipPath>
+      </defs>
+      <g clip-path="url(#scaling-axes)" fill="none" stroke="#b8dcff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="174.1,180.6 189.5,167.5 207.2,161.3 208.3,155.8 213.4,154.1 230,140.9 237.8,136.8 254,127.6 257.5,119.3 262.6,115.6 273.6,102.4 282.3,95.1 293.7,88.2 294.9,62.6 306.7,62.3" />
+        <polyline points="246.1,168.8 254.4,157.2 261.8,156.3 283.1,144.6 290.9,133.6 298.8,121.9 302.3,117.5 309,110.6 314.1,105.7 316.9,90 330.7,86.1 332.6,72.4 333,68.7 346,53.8" />
+        <polyline points="325.9,119.2 344.4,109 346.4,107.5 362.1,101.8 362.5,99.8 379,89.8 385.7,82.6 388.1,79.7 400.7,73 402.6,71.2 414.1,54.3 420,44.4" />
+      </g>
+      <rect x="56" y="47" width="115" height="30" rx="3" />
+      <rect x="179" y="16" width="105" height="15" rx="3" />
+    </svg>
+  </label>
+
+  <input type="checkbox" class="visually-hidden" id="modernbert" aria-controls="scaling-plot" aria-label="Highlight the ModernBERT curve" />
+  <label class="figure-overlay" for="modernbert" data-anchor="61 171" aria-hidden="true">
+    <svg viewBox="0 0 475.2 223.2" focusable="false">
+      <polyline points="60.8,171.1 78.5,152.4 97.8,151.4 101.7,144.4 102.5,133 137.8,132 145.4,112"
+                clip-path="url(#scaling-axes)" fill="none" stroke="#ffcabb" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="179" y="31.5" width="113" height="15" rx="3" />
+    </svg>
+  </label>
+</div>

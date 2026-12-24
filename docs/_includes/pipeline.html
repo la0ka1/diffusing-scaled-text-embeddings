@@ -1,0 +1,21 @@
+<div class="linked-figure pipeline" id="pipeline" style="--width: {{ include.width | default: '85%' }};">
+  <img src="{{ '/assets/figures/fig_dlm_pipeline.png' | relative_url }}" width="2040" height="706"
+       alt="Training adds noise to the frozen encoder’s token embeddings and trains a denoiser to recover them. Sampling starts from noise, repeatedly denoises, then decodes the embeddings into tokens." />
+  <input type="checkbox" class="visually-hidden" id="encoder" aria-controls="pipeline" aria-label="Highlight the frozen embedding model" />
+  <label class="figure-overlay" for="encoder" data-anchor="440 281" aria-hidden="true">
+    <svg viewBox="0 0 2040 706" focusable="false">
+      <rect x="360" y="94" width="260" height="187" rx="24" />
+    </svg>
+  </label>
+
+  <input type="checkbox" class="visually-hidden" id="diffusion" aria-controls="pipeline" aria-label="Highlight the diffusion framework" />
+  <label class="figure-overlay" for="diffusion" data-anchor="832 701" aria-hidden="true">
+    <svg viewBox="0 0 2040 706" focusable="false">
+      <!-- Training after the encoder, then the full sampling row. -->
+      <rect x="620" y="92" width="1208" height="234" rx="24" />
+      <rect x="555" y="274" width="364" height="52" rx="16" />
+      <path d="M1127 326V432" fill="none" stroke="#bedfff" stroke-width="20" />
+      <rect x="620" y="432" width="1418" height="269" rx="24" />
+    </svg>
+  </label>
+</div>

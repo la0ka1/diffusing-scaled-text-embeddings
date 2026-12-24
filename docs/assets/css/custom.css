@@ -36,6 +36,7 @@ body,
   max-width: 980px;
   margin: 3rem auto 0.65rem;
   text-align: center;
+  text-wrap: balance;
   font-family: Georgia, "Times New Roman", Times, serif;
   font-size: 1.85rem;
   font-weight: 500;
@@ -194,10 +195,15 @@ body,
 .author-row {
   margin: 0 0 0.3rem;
   text-align: center;
+  text-wrap: balance;
   font-family: Georgia, "Times New Roman", Times, serif;
   font-size: 0.9rem;
   font-weight: 400;
   line-height: 1.4;
+}
+
+.author-row :is(a, span) {
+  white-space: nowrap;
 }
 
 .affiliation-row {
@@ -243,12 +249,189 @@ body,
 }
 
 .feature-figure {
+  width: var(--width);
+  height: auto;
   margin-top: 0.25rem;
   margin-bottom: 0.3rem;
 }
 
-.feature-figure.figure--narrow {
-  max-width: min(100%, 650px);
+/* Keep the image in flow. Its intrinsic ratio sizes all of its SVG overlays. */
+.linked-figure {
+  position: relative;
+  isolation: isolate;
+  margin-inline: auto;
+}
+
+.linked-figure img {
+  width: 100%;
+  height: auto;
+}
+
+.pipeline {
+  width: var(--width);
+  max-width: 100%;
+  margin-block: 0.5rem 0.85rem;
+}
+
+.scaling-plot {
+  width: clamp(min(100%, 520px), 60%, 650px);
+}
+
+.embedding-error {
+  float: right;
+  width: var(--width);
+  max-width: 100%;
+  margin: 0 0 0.6rem 1.15rem;
+}
+
+.student-comparison {
+  width: min(100%, 720px);
+}
+
+.generated-sample {
+  clear: both;
+  width: min(100%, 760px);
+}
+
+@media (max-width: 44em) {
+  .pipeline {
+    width: 100%;
+  }
+
+  .averaging-example {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .embedding-error {
+    order: 1;
+    width: var(--mobile-width);
+    margin: 0 auto 0.75rem;
+  }
+}
+
+/* Match each phrase to its figure without changing the text weight or line height. */
+.figure-example {
+  --wash: #d7ebff;
+  --ink: #174f80;
+  --edge: #72ace2;
+}
+
+label[for="encoder"] {
+  --wash: #bdeee7;
+  --ink: #075e59;
+  --edge: #45ac9f;
+}
+
+label[for="modernbert"] {
+  --wash: #ffe0d6;
+  --ink: #903f2f;
+  --edge: #de8971;
+}
+
+label[for="path"],
+label[for="confidence"],
+label[for="invalid"] {
+  --wash: #ebdcff;
+  --ink: #673e92;
+  --edge: #b18add;
+}
+
+.figure-overlay {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.figure-overlay svg {
+  opacity: var(--show-cue, 0);
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.figure-overlay svg:first-child {
+  mix-blend-mode: multiply;
+  fill: var(--wash);
+}
+
+/* Only painted shapes should catch the pointer, even when layers overlap. */
+.figure-overlay svg:first-child :is(rect, circle, path, polyline) {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}
+
+/* Each connector belongs to the overlay, so hover, keyboard focus and taps
+   show it together with the highlight. Its stroke never intercepts input. */
+.figure-connector {
+  position: absolute;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--ink);
+  stroke: color-mix(in srgb, var(--ink) 63%, var(--edge));
+  stroke-opacity: 0.72;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.figure-connector use {
+  stroke-width: 4.2;
+  opacity: 0.95;
+}
+
+.model-name { white-space: nowrap; }
+
+/* A short marker fills the phrase on hover, focus or tap. */
+.figure-example p label {
+  display: inline;
+  margin: 0;
+  padding-inline: 0.08em;
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+  border-radius: 0.14em;
+  box-shadow: inset 0 -0.06em var(--edge);
+  background: linear-gradient(var(--wash), var(--wash)) left bottom no-repeat;
+  background-size: 100% var(--marker-height, 55%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Tab to preview. Space, click or tap to keep a highlight. */
+.linked-figure input:focus-visible + label {
+  outline: 2px solid #385a7c;
+  outline-offset: 3px;
+}
+
+.figure-example:has(#encoder:is(:checked, :focus-visible)) [for="encoder"],
+.figure-example:has(#diffusion:is(:checked, :focus-visible)) [for="diffusion"],
+.figure-example:has(#gemma:is(:checked, :focus-visible)) [for="gemma"],
+.figure-example:has(#modernbert:is(:checked, :focus-visible)) [for="modernbert"],
+.figure-example:has(#path:is(:checked, :focus-visible)) [for="path"],
+.figure-example:has(#confidence:is(:checked, :focus-visible)) [for="confidence"],
+.figure-example:has(#invalid:is(:checked, :focus-visible)) [for="invalid"] {
+  --marker-height: 100%;
+  --show-cue: 1;
+}
+
+@media (hover: hover) {
+  .figure-example:has([for="encoder"]:hover) [for="encoder"],
+  .figure-example:has([for="diffusion"]:hover) [for="diffusion"],
+  .figure-example:has([for="gemma"]:hover) [for="gemma"],
+  .figure-example:has([for="modernbert"]:hover) [for="modernbert"],
+  .figure-example:has([for="path"]:hover) [for="path"],
+  .figure-example:has([for="confidence"]:hover) [for="confidence"],
+  .figure-example:has([for="invalid"]:hover) [for="invalid"] {
+    --marker-height: 100%;
+    --show-cue: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .figure-overlay svg { transition: opacity 150ms ease; }
+  .figure-example p label { transition: background-size 150ms ease; }
 }
 
 .page__content p.figure-caption,
@@ -296,28 +479,50 @@ body,
 }
 
 .inline-note-trigger {
-  display: inline;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18em;
+  vertical-align: baseline;
   padding: 0;
   border: 0;
   background: transparent;
   font: inherit;
-  color: #385a7c;
-  font-weight: 500;
-  letter-spacing: 0;
+  color: #1d5b84;
   cursor: pointer;
-  text-decoration: underline;
-  text-decoration-style: dotted;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.12em;
+  text-decoration: underline dotted #427ea7 1.5px;
+  text-underline-offset: 0.17em;
 }
 
-.inline-note-trigger:hover {
-  color: #1f4f7a;
+.inline-note-trigger svg {
+  width: 0.88em;
+  height: 0.88em;
+  border-radius: 50%;
+  background: #dfedf7;
+}
+
+.inline-note-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: #174a70;
+  text-decoration-style: solid;
+}
+
+.inline-note-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) svg {
+  background: #28658f;
+  color: white;
+}
+
+.inline-note-trigger[aria-expanded="true"] svg {
+  transform: rotate(90deg);
 }
 
 .inline-note-trigger:focus-visible {
-  outline: 2px solid rgba(15, 23, 42, 0.2);
+  outline: 2px solid currentColor;
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .inline-note-trigger svg {
+    transition: transform 150ms ease, background-color 150ms ease, color 150ms ease;
+  }
 }
 
 .inline-note-trigger--math {
@@ -326,6 +531,7 @@ body,
 
 .inline-note-body {
   margin: -0.18rem 0 0.72rem;
+  overflow-x: auto;
   padding: 0.12rem 0 0.12rem 0.7rem;
   border-left: 2px solid #cbd5e1;
   color: #334155;
@@ -358,6 +564,7 @@ mjx-container:not([display="true"]) {
 
 mjx-container[display="true"] {
   font-size: 94% !important;
+  overflow-x: auto;
 }
 
 @media (max-width: 50em) {
@@ -383,6 +590,18 @@ mjx-container[display="true"] {
   }
 }
 
+@media (max-width: 44em) {
+  /* The theme also adds a gutter to #main. Give plots the full text width. */
+  .layout--single.wide .page { padding-inline: 0.25rem; }
+  .page__content { font-size: 0.94rem; }
+  .page__content .feature-figure { width: 100%; }
+  .page__content p.figure-caption { font-size: 0.85rem !important; }
+  .inline-note-body { font-size: 0.87rem; }
+  .page__content .home-heading { padding-left: 1.25rem; }
+  .figure-connector { stroke-width: 1.8; }
+  .figure-connector use { stroke-width: 3.6; }
+}
+
 @media (min-width: 50em) {
   /* captions wrap: they are longer than one line on this page */
   .page__content p.mini-caption {
@@ -398,7 +617,42 @@ mjx-container[display="true"] {
   margin-right: auto;
 }
 
-/* a paragraph after a caption keeps its distance */
+#note-gsm8k p {
+  text-align: center;
+  margin-bottom: 0.35rem;
+}
+
+#note-gsm8k table {
+  margin-bottom: 0.2rem;
+  font-size: 0.92em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Keep the paragraph following a caption separate, even when it links a figure. */
+.page__content p.figure-caption + .figure-example,
 .page__content p.figure-caption + p {
   margin-top: 0.9rem;
+}
+
+@media (max-width: 44em) {
+  .inline-note-body mjx-container[display="true"] > svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  #note-gsm8k table {
+    font-size: clamp(0.7rem, 3.2vw, 0.83rem);
+    white-space: normal;
+  }
+
+  #note-gsm8k :is(th, td) {
+    padding-inline: 0.22em;
+  }
+
+  .language-bibtex pre,
+  .language-bibtex code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 }
