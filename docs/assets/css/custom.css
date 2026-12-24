@@ -156,28 +156,26 @@ body,
   font-size: 1.1em;
 }
 
-.button-row a.btn.btn--arxiv i {
-  color: #b31b1b;
-}
-
-.button-row a.btn.btn--alpha i {
-  color: #e0566a;
-}
-
 .button-row a.btn.btn--openreview i {
   color: #0b7fd1;
 }
 
-.button-row a.btn.btn--warning i {
-  color: #d97706;
-}
-
-/* a logo image in place of an icon (the Hugging Face logo) */
+.home-heading .blog-logo,
 .button-row a.btn img.btn-logo {
   display: block;
-  height: 1.3em;
   width: auto;
+  height: 1.18em;
   margin: 0;
+  box-shadow: none;
+}
+
+.button-row a.btn--alpha img.btn-logo {
+  width: 1.28em;
+  height: auto;
+}
+
+.button-row a.btn--hf img.btn-logo {
+  height: 1.3em;
 }
 
 /* a link that does not exist yet */
